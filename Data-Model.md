@@ -1,6 +1,9 @@
 # 数据模型
 
-> 存储层：默认 **SQLite**（零依赖），生产 / 多机可换 PostgreSQL；支持导出 JSON / Markdown。
+> 存储层：默认 **SQLite**（零依赖），生产 / 多机可换 PostgreSQL 或 MySQL 8.0+；支持导出 JSON / Markdown。
+> 键列长度取 640 字符（不是更大的 767）：MySQL + utf8mb4 的索引上限是 3072 字节，
+> 真正超标的是队列表的复合唯一索引（queue + item_key + status，767 时 3196 字节）；
+> 640 既满足这条索引，也覆盖 `items.key` 的最坏长度（`platform:owner/name#number` = 584）。
 > 完整细节见 [docs/DESIGN.md §7](https://github.com/John-is-playing/Fissue/blob/main/docs/DESIGN.md#7-存储)。
 
 ---
@@ -78,8 +81,10 @@
 FISSUE_DATABASE_URL=sqlite:///./data/fissue.db
 ```
 
-> ⚠️ **PostgreSQL 后端未在真跑里用过**——开发期全程 SQLite。生产 / 多机建议用 PG，
-> 但请把它当作**尚未测量**的部分（见[基准与可信度](Benchmark#5-尚未测量)）。
+> ✅ **PostgreSQL 后端已完成真实部署验证**（`1.1.0-b4`）：`db init` / `db check` / 全量单测 /
+> 服务启动与页面实测均在该后端上跑过，远端 PG 上看板页面切换亦已实测提速。
+> 它验证的是**部署与并发路径**；[基准与可信度](Benchmark#5-尚未测量) 里各夹具的跑分
+> 数字仍全部来自 SQLite。
 
 ---
 

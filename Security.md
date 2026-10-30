@@ -110,7 +110,9 @@
 - **不要**用 `sandbox.runtime: local`、也不要打开 `sandbox.allow_local_fallback` 处理不可信代码。
 - 用**最小权限** Token：抓取只读即可；仅自动修复需要写权限。
 - 限制 Web 监听地址（默认 `127.0.0.1`）。
-- 用 webhook 时给**每个已启用平台**配 `FISSUE_WEBHOOK_<平台>_SECRET`，且**不要复用 API token 当 webhook 密钥**。
+- 用 webhook 时给**每个已启用平台**配 `FISSUE_WEBHOOK_<平台>_SECRET`（`/settings` 页面里就能填，
+  不必上机器改 `.env`），且**不要复用 API token 当 webhook 密钥**——两者的方向相反：
+  Token 是「Fissue 去调平台」，Secret 是「平台来调 Fissue」时的验签凭证。
 - webhook 必须能被**平台服务器**访问到：只绑回环、或反代不放行 `/api/v1/webhooks/*` 都会让推送永远到不了。
 - 定期轮换平台 Token 与 LLM Key。
 
@@ -119,8 +121,10 @@
 ## 6. 已知边界（明确写下）
 
 - 单进程**内存态限速**在多进程部署下**不共享**。
-- CIDR 判定**不信任转发头**，因此「反代 + 可信网」组合需显式配置；「信任转发头」那个开关
-  （`web.trust_proxy`）**尚未实现**——要不要做取决于你的部署形态，见 [AUTH.md](https://github.com/John-is-playing/Fissue/blob/main/docs/AUTH.md) 第 12 节。
+- CIDR 判定**默认不信任转发头**；挂在反向代理后面时，需要**两层显式声明**才按真实客户端
+  判定：`web.trust_proxy=true` **且**把代理网段写进 `web.trusted_proxies`（只填开关会在
+  加载期报错）。采信时只取 `X-Forwarded-For` 的**最右一跳**；「反代 + 可信网」的推荐配法见
+  [AUTH.md](https://github.com/John-is-playing/Fissue/blob/main/docs/AUTH.md) 第 12 节。
 - 安全修复只针对**最新主分支 / 最新发布版本**提供。
 
 ---

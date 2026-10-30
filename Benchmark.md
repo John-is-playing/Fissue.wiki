@@ -48,7 +48,10 @@ Fissue 对自己的态度与对 Issue 的态度一致：**只报有证据的结�
 | `envkit` | 15 I + 5 PR | 12 | 19 | **1** | 11 fix / 2 merge / 2 needs_review |
 | `lockkit` | 15 I + 12 PR | 7 | 7 | **1** | 8 fix / 6 merge |
 
-注 1：`textkit` 是最早跑的一套，当时回归门功能尚未加入，故无 `regression:*` 阶段记录。
+注 1：`textkit` 是最早跑的一套，当时回归门功能尚未加入，故历史记录里没有 `regression:*` 阶段。
+2026-10-30 在 MySQL 后端的重跑里补了 `#1` / `#6` / `#7` 三条（`regression:base` 与
+`regression:fix` 六次运行全部 pass），但**只有 3/7 条**——那几行的 tier 与 F2P 统计仍出自旧版本，
+详见 [基准 §4.3](https://github.com/John-is-playing/Fissue/blob/main/BENCHMARK.md#43-textkit-的回归门数据原始跑分为空2026-10-30-补了-3-条)。
 注 2：`lockkit` 是 2026-10-13 首次测量，抓取到 **27 条**（比夹具自述的 20 条多，多出来的是仓库里既有的其它 PR）；
 **修复侧只跑了 1 条**（`lockkit#2`），其余仍停在 `fix_queued`——这一行反映的是「首次接入 + 单条修复的端到端通路」，**不是全量修复跑分**。
 
@@ -116,6 +119,7 @@ Fissue 对自己的态度与对 Issue 的态度一致：**只报有证据的结�
 | **`envkit` 5 处 tier 期望偏差** | 夹具 README 期望 #2/#4/#6/#8/#9 为 `tier2`，实测均为 `tier1`。两种读法都写出：① README 期望值过期（`tier1.min_importance` 开发期由 70 调到 80，而这 5 条重要性均 ≥ 80，判 tier1 **符合当前配置**）；② 若以 README 为规格，则是阈值标定问题。**不改 README**——期望表是夹具的规格，不该为了让实测好看而修改 |
 | **`lockkit` 4 处 tier 期望偏差** | README 期望 #1/#3/#5/#8 为 `tier1`，实测**全部 `tier2`**（重要性 55~78，够不到 `min_importance`）。**功能后果为零**：tier1 与 tier2 **都会进入自动修复队列**，只影响标签写成 tier1 还是 tier2 |
 | 两者**方向相反** | `envkit` 期望 tier2 的实测判 tier1；`lockkit` 期望 tier1 的实测判 tier2。**说明这是阈值标定问题，而非「模型一律偏松 / 偏严」** |
+| **2026-10-30 复测** | 用当前代码/配置在 Docker MySQL 8.0 上重跑：`envkit` 上次那 5 处**全部转命中**（重要性回落到 62~76），但反向多出 `#3/#5/#7`；`lockkit` 由 4 处变 5 处（`#4` 重要性 72→82，反向翻成 tier1）。→ **偏差清单每次都在变**：模型评分密集在 62~82，门槛 80 正压在这段分布右端，单次抖动即可跨线。功能后果仍为零（tier1/tier2 都进修复队列）。处置：不改夹具期望、不调阈值凑命中，公开逐条对照与复跑命令（[BENCHMARK §4.7.1](https://github.com/John-is-playing/Fissue/blob/main/docs/BENCHMARK.md#471-复测2026-10-30偏差不是一份稳定清单而是阈值边界抖动)） |
 | `textkit` 缺少回归门数据 | 跑在回归门功能合入之前，**没有经过回归门检验** |
 | `textkit` 的 18 次 Agent error | Agent 循环的失败尝试属自纠错中间态，但数量偏高，说明**早期 Agent 稳定性不足** |
 | 修复尝试的结果分布 | 全部为 dry-run（`patch_only`）；`needs_manual` 在这里是**预期语义**（补丁已产出但未提 PR） |
@@ -130,7 +134,7 @@ Fissue 对自己的态度与对 Issue 的态度一致：**只报有证据的结�
 | `lockkit`（15 Issue + 5 PR） | **已测量**（2026-10-13）：27 条全部有结论；`lockkit#2` 3 轮修好并提出 **PR #28** |
 | 真实提 PR（`mode: fork`） | **已测量**（2026-10-13）：`envkit#4` → PR #31、`lockkit#2` → PR #28（open）；两处改动都只有源码文件、**未夹带验证器测试文件** |
 | 四平台链路 | **只读全部跑通**（GitHub / AtomGit / Gitee / 极狐 GitLab）；**写操作** GitHub / 极狐 GitLab / AtomGit 已验证打标签、建分支、提 PR；**Gitee 写操作未验证**（建 Issue 被平台限制挡住） |
-| **PostgreSQL 后端** | **未在真跑里用过**——开发期使用 SQLite |
+| **PostgreSQL 后端** | **已测量**（`1.1.0-b4`）：本机完成真实部署验证——`db init` / `db check` / 全量单测 / 服务启动与页面实测均在该后端上跑过；看板提速也在同一远端 PG 上取得。⚠️ 验证的是**部署与并发路径**，不改变各夹具跑分口径（那些数字仍来自 SQLite） |
 | 冻结版本的可复现跑分 | **已冻结四份基线**（10-10 `7351432`、10-13 `6f1f03b`、10-14 `8a6e760`、10-15 `6d8ab43`），均在「工作区干净」前提下 capture |
 
 ### 冻结基线

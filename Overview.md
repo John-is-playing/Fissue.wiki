@@ -111,7 +111,7 @@ Fissue 把「**分诊（triage）→ 验证 → 修复**」整条流程自动化
 | 交付形态 | CLI（typer）+ Web（FastAPI + Jinja2）+ REST API + 常驻服务 |
 | 抓取平台 | GitHub · Gitee · AtomGit · GitLab（含自建实例） |
 | AI | 任意 OpenAI 兼容端点（DeepSeek / OpenAI / 通义 / Kimi / 本地 vLLM…） |
-| 存储 | SQLite（默认，零依赖，也是开发期唯一实测过的路径）· PostgreSQL（可选，需显式配置；**尚未在真实运行中验证**）；可导出 JSON / Markdown |
+| 存储 | SQLite（默认，零依赖）· PostgreSQL（可选，需显式配置；已完成**真实部署验证**）；可导出 JSON / Markdown |
 | 沙盒 | Docker：禁网、限 CPU/内存/PID/时长、非 root、只读根、只挂隔离工作区、可走受控转发通道 |
 | 配置 | `.env`（密钥）+ `config.yaml`（业务规则），另有 `config.local.yaml` 覆盖层 |
 
@@ -133,11 +133,11 @@ Fissue 自己也要接受与它要求别人相同的检验。[基准与可信度
 
 **尚未测量 / 明确保留的**：
 
-- **PostgreSQL 后端未在真跑里用过**——开发期全程 SQLite。
 - **Gitee 的写操作未验证**（建 Issue 被平台限制挡住）；四个平台的**只读**链路已全部跑通，
   GitHub / 极狐 GitLab / AtomGit 的写操作已验证。
-- tier 标定有**公开保留**的期望不一致：`envkit` 5 处、`lockkit` 4 处，且两者**方向相反**——
-  这是阈值标定问题，不是「模型一律偏松 / 偏严」。
+- tier 标定是**边界抖动**而非稳定清单：2026-10-30 复测里 `envkit` 上次 5 处全部转命中、
+  又反向多出 3 处；`lockkit` 由 4 处变 5 处。模型重要性评分密集在 62~82，而门槛
+  `min_importance=80` 正压在右端——单次抖动即可跨线，且 tier1/tier2 功能等价（只差标签）。
 
 > 我们宁可把这些写出来，也不愿给一份「全部通过」的漂亮表格——那正是 Fissue 存在的意义所反对的事。
 
